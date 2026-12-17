@@ -20,7 +20,10 @@ from app.core.exceptions import (
     CandidatePolicyError,
     DependencyUnavailableError,
     ImmutableAssetError,
+    InsufficientVRAMError,
     MeshValidationError,
+    ModelExecutionError,
+    ModelSelectionConflictError,
     ResourceNotFoundError,
 )
 
@@ -60,6 +63,18 @@ def create_app() -> FastAPI:
     @app.exception_handler(DependencyUnavailableError)
     async def dep_handler(_: Request, exc: DependencyUnavailableError):
         return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+    @app.exception_handler(ModelSelectionConflictError)
+    async def conflict_handler(_: Request, exc: ModelSelectionConflictError):
+        return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+    @app.exception_handler(InsufficientVRAMError)
+    async def vram_handler(_: Request, exc: InsufficientVRAMError):
+        return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+    @app.exception_handler(ModelExecutionError)
+    async def exec_handler(_: Request, exc: ModelExecutionError):
+        return JSONResponse(status_code=500, content={"detail": str(exc)})
 
     app.include_router(health.router)
     app.include_router(projects.router)

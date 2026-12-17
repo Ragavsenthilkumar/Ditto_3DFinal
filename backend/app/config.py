@@ -72,6 +72,10 @@ class Settings(BaseSettings):
 
     device: str = "auto"
     triposr_repo: str = "stabilityai/TripoSR"
+    triposr_local_dir: Path = Field(default=Path("./third_party/TripoSR"))
+    triposr_mc_resolution: int = 128
+    triposr_chunk_size: int = 2048
+    triposr_use_autocast: bool = True
     hunyuan3d_repo: str = "tencent/Hunyuan3D-2.1"
     sam_model: str = "facebook/sam-vit-base"
 

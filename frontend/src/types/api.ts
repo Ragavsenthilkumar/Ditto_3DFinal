@@ -150,6 +150,7 @@ export interface PipelineStageRecord {
 export type ReconstructionBackendOption =
   | 'geometry_repair_only'
   | 'triposr'
+  | 'hybrid'
   | 'hunyuan3d_v21'
 
 export interface ReconstructionRequest {
@@ -164,6 +165,7 @@ export interface ReconstructionRequest {
 export interface ReconstructionJob {
   job_id: string
   project_id: string
+  selected_backend?: ReconstructionBackendOption | string
   status: JobStatus
   created_at: string
   updated_at: string
@@ -177,12 +179,38 @@ export interface ReconstructionJob {
 export interface ReconstructionStatusResponse {
   job_id: string
   project_id: string
+  selected_backend?: ReconstructionBackendOption | string
   status: JobStatus
   current_stage: string | null
   progress_percent: number
   result_candidate_id: string | null
   error: string | null
   stages: PipelineStageRecord[]
+}
+
+export interface ModelRegistryEntry {
+  model_id: ReconstructionBackendOption
+  display_name: string
+  supported_inference_modes: string[]
+  required_vram_gb: number
+  requires_cuda: boolean
+  checkpoint_available: boolean
+  checkpoint_status: string
+  checkpoint_detail: string
+  packages_available: boolean
+  missing_dependencies: string[]
+  device_compatible: boolean
+  supported_input_formats: string[]
+  initialization_status: string
+  compatible: boolean
+  warnings: string[]
+}
+
+export interface ModelRegistryResponse {
+  active_model_id: string | null
+  exclusive_mode: boolean
+  hardware: Record<string, unknown>
+  models: ModelRegistryEntry[]
 }
 
 export interface ArtifactRecord {

@@ -230,6 +230,48 @@
         }
       }
     },
+    "/api/reconstruction/ingest-external": {
+      "post": {
+        "tags": [
+          "reconstruction"
+        ],
+        "summary": "Ingest External Gpu Reconstruction",
+        "description": "Ingest a real GPU-reconstructed GLB from Kaggle into the local ISAII project.",
+        "operationId": "ingest_external_gpu_reconstruction_api_reconstruction_ingest_external_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ingest_external_gpu_reconstruction_api_reconstruction_ingest_external_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeshCandidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reconstruction/{job_id}": {
       "get": {
         "tags": [
@@ -809,6 +851,62 @@
           "size_bytes"
         ],
         "title": "ArtifactRecord"
+      },
+      "Body_ingest_external_gpu_reconstruction_api_reconstruction_ingest_external_post": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "source_image_sha256": {
+            "type": "string",
+            "title": "Source Image Sha256"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "checkpoint_version": {
+            "type": "string",
+            "title": "Checkpoint Version"
+          },
+          "inference_device": {
+            "type": "string",
+            "title": "Inference Device",
+            "default": "cuda:0"
+          },
+          "inference_duration_ms": {
+            "type": "number",
+            "title": "Inference Duration Ms",
+            "default": 0.0
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Id"
+          },
+          "glb_file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Glb File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "source_image_sha256",
+          "model_version",
+          "checkpoint_version",
+          "glb_file"
+        ],
+        "title": "Body_ingest_external_gpu_reconstruction_api_reconstruction_ingest_external_post"
       },
       "Body_inspect_uploaded_mesh_api_validation_inspect_post": {
         "properties": {
@@ -1501,7 +1599,7 @@
           "backend": {
             "type": "string",
             "title": "Backend",
-            "default": "geometry_repair_only"
+            "default": "hunyuan3d_v21"
           },
           "segmentation_method": {
             "type": "string",

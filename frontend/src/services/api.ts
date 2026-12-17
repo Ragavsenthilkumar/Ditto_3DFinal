@@ -4,6 +4,7 @@ import type {
   HealthResponse,
   MeshCandidate,
   MeshValidationReport,
+  ModelRegistryResponse,
   ProjectCreateRequest,
   ProjectRecord,
   ReconstructionJob,
@@ -66,6 +67,9 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const dittoApi = {
   getHealth: (): Promise<HealthResponse> => requestJson('/api/health'),
+
+  getReconstructionModels: (): Promise<ModelRegistryResponse> =>
+    requestJson('/api/reconstruction/models'),
 
   listProjects: (): Promise<ProjectRecord[]> => requestJson('/api/projects'),
 

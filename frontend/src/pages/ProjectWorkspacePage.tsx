@@ -20,6 +20,7 @@ import type {
   HealthResponse,
   MeshCandidate,
   MeshValidationReport,
+  ModelRegistryResponse,
   ProjectRecord,
   ReconstructionBackendOption,
   ReconstructionStatusResponse,
@@ -39,9 +40,10 @@ interface ProjectWorkspacePageProps {
 }
 
 const BACKEND_OPTIONS: ReconstructionBackendOption[] = [
-  'geometry_repair_only',
+  'hybrid',
   'triposr',
   'hunyuan3d_v21',
+  'geometry_repair_only',
 ]
 
 export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
@@ -63,6 +65,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null)
   const [validationReport, setValidationReport] = useState<MeshValidationReport | null>(null)
   const [health, setHealth] = useState<HealthResponse | null>(null)
+  const [modelRegistry, setModelRegistry] = useState<ModelRegistryResponse | null>(null)
   const [loadingProject, setLoadingProject] = useState(false)
   const [pageError, setPageError] = useState<string | null>(null)
 
@@ -74,8 +77,8 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const [uploadError, setUploadError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Model Creation Settings & Live Progress
-  const [backendMode, setBackendMode] = useState<ReconstructionBackendOption>('geometry_repair_only')
+  // Model Creation Settings & Live Progress (Primary: Local TripoSR Neural 3D)
+  const [backendMode, setBackendMode] = useState<ReconstructionBackendOption>('triposr')
   const [removeBackground, setRemoveBackground] = useState(true)
   const [extraSmoothing, setExtraSmoothing] = useState(false)
   const [startingJob, setStartingJob] = useState(false)
@@ -103,14 +106,16 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     setLoadingProject(true)
     setPageError(null)
     try {
-      const [proj, candList, srvHealth] = await Promise.all([
+      const [proj, candList, srvHealth, registry] = await Promise.all([
         dittoApi.getProject(pid),
         dittoApi.listCandidates(pid),
         dittoApi.getHealth().catch(() => null),
+        dittoApi.getReconstructionModels().catch(() => null),
       ])
       setProject(proj)
       setCandidates([...candList].reverse())
       if (srvHealth) setHealth(srvHealth)
+      if (registry) setModelRegistry(registry)
 
       const defaultCandId =
         proj.active_candidate_id ||
@@ -194,6 +199,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     setUploadProgress(0)
     setUploadError(null)
     setUploadMessage(null)
+    // Clear previous job / model state so stale results are never shown for a new upload
+    setJobStatus(null)
+    setJobError(null)
+    setPromoteFeedback(null)
 
     try {
       const res = await dittoApi.uploadProjectImage(
@@ -214,6 +223,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
 
   const handleStartCreation = async () => {
     if (!project) return
+    if (!project.input_image_artifact_id) {
+      setJobError('Please upload a reference photo before creating your 3D model.')
+      return
+    }
     setStartingJob(true)
     setJobError(null)
     setPromoteFeedback(null)
@@ -231,6 +244,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       const initialStatus: ReconstructionStatusResponse = {
         job_id: job.job_id,
         project_id: job.project_id,
+        selected_backend: job.selected_backend || backendMode,
         status: job.status,
         current_stage: job.current_stage,
         progress_percent: job.progress_percent,
@@ -588,22 +602,44 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               Choose Creation Style
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#F5EBDD]/72">
-              Pick how Ditto3D creates your 3D object. You can run Quick Preview Mode anytime on a
-              standard computer.
+              Select exactly one primary reconstruction engine per job. Selected:{' '}
+              <span className="font-semibold text-[#F4D9A0]">
+                {getFriendlyBackendMode(backendMode).title}
+              </span>
+              {jobStatus?.selected_backend &&
+                (jobStatus.status === 'queued' || jobStatus.status === 'running') && (
+                  <span className="ml-2 text-[#F5EBDD]/60">
+                    (Active job engine: {getFriendlyBackendMode(jobStatus.selected_backend as ReconstructionBackendOption).title})
+                  </span>
+                )}
             </p>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div
+              role="radiogroup"
+              aria-label="Primary reconstruction engine"
+              className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            >
               {BACKEND_OPTIONS.map((mode) => {
                 const info = getFriendlyBackendMode(mode)
                 const selected = backendMode === mode
-                const requiresGpu = mode !== 'geometry_repair_only'
+                const regEntry = modelRegistry?.models.find((m) => m.model_id === mode)
+                const requiresGpu = regEntry ? regEntry.requires_cuda : mode !== 'geometry_repair_only'
                 const gpuAvailable = health?.hardware?.cuda_available ?? false
+                const isCompatible = regEntry ? regEntry.compatible : !requiresGpu || gpuAvailable
+                const primaryWarning =
+                  regEntry?.warnings?.[0] ??
+                  (requiresGpu && !gpuAvailable ? 'Needs CUDA graphics server' : null)
 
                 return (
                   <button
                     key={mode}
                     type="button"
-                    onClick={() => setBackendMode(mode)}
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => {
+                      setBackendMode(mode)
+                      setJobError(null)
+                    }}
                     className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition ${
                       selected
                         ? 'border-[#F4D9A0] bg-[#584632]/35 shadow-[0_8px_24px_-10px_rgba(244,217,160,0.35)]'
@@ -613,17 +649,23 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     <div>
                       <div className="flex items-center justify-between gap-1">
                         <span className="text-xs font-semibold text-[#FFF8ED]">
-                          {info.title}
+                          {regEntry?.display_name || info.title}
                         </span>
                         {selected && <Check className="h-3.5 w-3.5 text-[#F4D9A0]" />}
                       </div>
                       <p className="mt-1.5 text-[11px] leading-relaxed text-[#F5EBDD]/70">
                         {info.description}
                       </p>
+                      {regEntry && regEntry.required_vram_gb > 0 && (
+                        <p className="mt-1.5 text-[10px] text-[#F5EBDD]/60">
+                          Req. VRAM: {regEntry.required_vram_gb.toFixed(1)} GB · Checkpoint:{' '}
+                          {regEntry.checkpoint_status}
+                        </p>
+                      )}
                     </div>
-                    {requiresGpu && !gpuAvailable && (
+                    {!isCompatible && primaryWarning && (
                       <span className="mt-2.5 inline-block text-[10px] font-medium text-[#C8792C]">
-                        Needs graphics server
+                        {primaryWarning}
                       </span>
                     )}
                   </button>
@@ -670,12 +712,13 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             <span className="text-xs text-[#F5EBDD]/65">
               {project.input_image_artifact_id
                 ? 'Photo attached and ready.'
-                : 'Tip: Upload a photo first, or test Quick Preview Mode right away.'}
+                : 'Upload a reference photo above before starting 3D creation.'}
             </span>
             <button
               type="button"
               onClick={handleStartCreation}
               disabled={
+                !project.input_image_artifact_id ||
                 startingJob ||
                 jobStatus?.status === 'queued' ||
                 jobStatus?.status === 'running'
@@ -777,14 +820,22 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     Interactive 3D Preview
                   </h2>
                 </div>
-                <span className="rounded-full border border-[#F4D9A0]/25 bg-[#21170F] px-3 py-1 text-xs font-medium text-[#F4D9A0]">
-                  {getFriendlyCandidateStatus(activeCandidate.status).label}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-[#F4D9A0]/25 bg-[#21170F] px-3 py-1 text-xs font-medium text-[#F4D9A0]">
+                    {activeCandidate.processing_config?.is_neural_reconstruction
+                      ? 'Neural 3D Reconstruction'
+                      : 'Limited CPU Fallback'}
+                  </span>
+                  <span className="rounded-full border border-[#F4D9A0]/25 bg-[#21170F] px-3 py-1 text-xs font-medium text-[#F4D9A0]">
+                    {getFriendlyCandidateStatus(activeCandidate.status).label}
+                  </span>
+                </div>
               </div>
 
               {hasLocalGlbPreview(activeCandidate) ? (
                 <ModelViewer3D
-                  modelUrl={dittoApi.getMeshPreviewUrl(activeCandidate.candidate_id)}
+                  key={activeCandidate.candidate_id}
+                  modelUrl={`${dittoApi.getMeshPreviewUrl(activeCandidate.candidate_id)}?v=${encodeURIComponent(activeCandidate.candidate_id)}`}
                   heightClass="h-[380px] sm:h-[440px]"
                   isIllustrativeSample={false}
                   badgeLabel="Your 3D Model"

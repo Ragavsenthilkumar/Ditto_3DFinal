@@ -1,4 +1,4 @@
-﻿__pycache__/
+__pycache__/
 *.py[cod]
 .env
 .env.*
@@ -12,3 +12,13 @@ build/
 .ipynb_checkpoints/
 .DS_Store
 *.log
+.pytest_cache/
+
+# ISAII generated runtime data
+/data/*
+!/data/.gitkeep
+/data/inputs/
+/data/temp/
+/data/meshes/
+/data/reports/
+/data/*_registry.json

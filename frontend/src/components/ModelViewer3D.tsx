@@ -30,7 +30,7 @@ export interface ModelViewer3DProps {
   /** Illustrative sample geometry shown only when no real modelUrl is provided */
   sampleKind?: SampleSculptureKind
   /** Lighting preset controlled by Easy Settings or viewer toolbar */
-  lightingPreset?: 'warm-gold' | 'soft-ivory'
+  lightingPreset?: 'neutral-studio' | 'warm-gold' | 'soft-ivory'
   /** Detail/surface mode */
   wireframe?: boolean
   /** Initial auto-rotate state */
@@ -213,7 +213,7 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
   modelUrl,
   fileExtension,
   sampleKind = 'vessel',
-  lightingPreset = 'warm-gold',
+  lightingPreset = 'neutral-studio',
   wireframe = false,
   autoRotate: initialAutoRotate = true,
   controlledAutoRotate,
@@ -287,22 +287,32 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
     if (!lights) return
     if (lightingPreset === 'soft-ivory') {
       lights.ambient.color.set('#FFF8ED')
-      lights.ambient.intensity = 1.05
+      lights.ambient.intensity = 1.0
       lights.key.color.set('#FFFDF8')
-      lights.key.intensity = 2.1
+      lights.key.intensity = 1.75
       lights.fill.color.set('#F5EBDD')
-      lights.fill.intensity = 1.15
-      lights.rim.color.set('#F4D9A0')
-      lights.rim.intensity = 1.8
-    } else {
+      lights.fill.intensity = 0.95
+      lights.rim.color.set('#FFFFFF')
+      lights.rim.intensity = 1.1
+    } else if (lightingPreset === 'warm-gold') {
       lights.ambient.color.set('#F5EBDD')
       lights.ambient.intensity = 0.85
       lights.key.color.set('#F4D9A0')
-      lights.key.intensity = 2.35
-      lights.fill.color.set('#C8792C')
-      lights.fill.intensity = 1.05
+      lights.key.intensity = 1.9
+      lights.fill.color.set('#E8C589')
+      lights.fill.intensity = 0.85
       lights.rim.color.set('#FFF8ED')
-      lights.rim.intensity = 2.1
+      lights.rim.intensity = 1.2
+    } else {
+      // Neutral balanced studio lighting: preserves true object hues without warm/amber tint
+      lights.ambient.color.set('#FFFFFF')
+      lights.ambient.intensity = 0.95
+      lights.key.color.set('#FFFFFF')
+      lights.key.intensity = 1.45
+      lights.fill.color.set('#F4F6FA')
+      lights.fill.intensity = 0.85
+      lights.rim.color.set('#FFFFFF')
+      lights.rim.intensity = 0.95
     }
   }, [lightingPreset])
 
@@ -343,8 +353,9 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
     })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setSize(width, height)
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.12
+    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.toneMapping = THREE.NeutralToneMapping
+    renderer.toneMappingExposure = 1.0
     container.innerHTML = ''
     container.appendChild(renderer.domElement)
 
@@ -357,13 +368,13 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
     controls.maxDistance = 9
     controlsRef.current = controls
 
-    // Studio lights
-    const ambient = new THREE.AmbientLight('#F5EBDD', 0.85)
-    const key = new THREE.DirectionalLight('#F4D9A0', 2.35)
+    // Neutral physically balanced studio lights (prevents warm/amber colour cast)
+    const ambient = new THREE.AmbientLight('#FFFFFF', 0.95)
+    const key = new THREE.DirectionalLight('#FFFFFF', 1.45)
     key.position.set(3.5, 4.5, 3.8)
-    const fill = new THREE.DirectionalLight('#C8792C', 1.05)
+    const fill = new THREE.DirectionalLight('#F4F6FA', 0.85)
     fill.position.set(-4.0, 1.5, -2.5)
-    const rim = new THREE.PointLight('#FFF8ED', 2.1, 16)
+    const rim = new THREE.PointLight('#FFFFFF', 0.95, 16)
     rim.position.set(0.4, 2.8, -3.5)
     scene.add(ambient, key, fill, rim)
     lightsRef.current = { ambient, key, fill, rim }
@@ -424,6 +435,21 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
       controls.update()
     }
 
+    const clearMountedModel = () => {
+      if (modelGroupRef.current) {
+        scene.remove(modelGroupRef.current)
+        modelGroupRef.current.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            const m = obj as THREE.Mesh
+            m.geometry?.dispose()
+            const mats = Array.isArray(m.material) ? m.material : [m.material]
+            mats.forEach((mat) => mat?.dispose())
+          }
+        })
+        modelGroupRef.current = null
+      }
+    }
+
     const loadSampleFallback = () => {
       const sample = buildIllustrativeSampleGroup(sampleKind)
       fitAndMountGroup(sample)
@@ -432,9 +458,10 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
     const startLoadTimer = window.setTimeout(() => {
       if (disposed) return
       if (modelUrl) {
+        clearMountedModel()
         setLoading(true)
         setLoadFailed(false)
-        const lowerUrl = modelUrl.toLowerCase()
+        const lowerUrl = modelUrl.toLowerCase().split('?')[0]
         const isPly = fileExtension === 'ply' || lowerUrl.endsWith('.ply')
 
         if (isPly) {
@@ -460,9 +487,9 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
             undefined,
             () => {
               if (disposed) return
+              clearMountedModel()
               setLoading(false)
               setLoadFailed(true)
-              loadSampleFallback()
               onErrorRef.current?.()
             }
           )
@@ -473,15 +500,33 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
             (gltf) => {
               if (disposed) return
               const root = gltf.scene || new THREE.Group()
-              // Ensure untextured meshes look warm and sculpted under studio lighting
+              // Ensure consistent sRGB/linear colour management without material tinting
               root.traverse((obj) => {
                 if ((obj as THREE.Mesh).isMesh) {
                   const m = obj as THREE.Mesh
+                  const hasVertexColors = Boolean(m.geometry?.hasAttribute('color'))
                   if (!m.material) {
                     m.material = new THREE.MeshStandardMaterial({
-                      color: '#E8C589',
-                      metalness: 0.28,
-                      roughness: 0.38,
+                      color: hasVertexColors ? '#FFFFFF' : '#E8C589',
+                      vertexColors: hasVertexColors,
+                      metalness: 0.0,
+                      roughness: 0.78,
+                    })
+                  } else {
+                    const mats = Array.isArray(m.material) ? m.material : [m.material]
+                    mats.forEach((mat) => {
+                      const std = mat as THREE.MeshStandardMaterial
+                      if (std.map) {
+                        std.map.colorSpace = THREE.SRGBColorSpace
+                        std.map.needsUpdate = true
+                      }
+                      if (hasVertexColors) {
+                        std.vertexColors = true
+                        std.color?.setHex(0xffffff)
+                        if (typeof std.metalness === 'number') std.metalness = 0.0
+                        if (typeof std.roughness === 'number') std.roughness = 0.78
+                      }
+                      std.needsUpdate = true
                     })
                   }
                 }
@@ -493,9 +538,9 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
             undefined,
             () => {
               if (disposed) return
+              clearMountedModel()
               setLoading(false)
               setLoadFailed(true)
-              loadSampleFallback()
               onErrorRef.current?.()
             }
           )

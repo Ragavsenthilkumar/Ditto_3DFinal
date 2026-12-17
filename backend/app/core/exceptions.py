@@ -23,3 +23,15 @@ class MeshValidationError(ISAIIError):
 
 class DependencyUnavailableError(ISAIIError):
     """Raised when an optional ML/GPU dependency or checkpoint is unavailable."""
+
+
+class ModelSelectionConflictError(ISAIIError):
+    """Raised when multiple or conflicting reconstruction models are selected for one job."""
+
+
+class InsufficientVRAMError(ISAIIError):
+    """Raised when available CUDA VRAM is below the selected model's minimum requirement."""
+
+
+class ModelExecutionError(ISAIIError):
+    """Raised when a reconstruction engine fails during inference (e.g., CUDA OOM)."""

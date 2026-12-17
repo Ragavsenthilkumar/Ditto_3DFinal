@@ -168,56 +168,46 @@ export function getFriendlyBackendMode(mode: ReconstructionBackendOption): {
   switch (mode) {
     case 'geometry_repair_only':
       return {
-        title: 'Quick Preview Mode',
+        title: 'Limited CPU Silhouette Fallback',
         description:
-          'Works on every computer right away. Cleans your photo, builds a clean starter 3D shape, and runs the full quality check.',
+          'Limited fallback on CPU: builds a symmetric silhouette-depth mesh (not neural 3D reconstruction).',
       }
     case 'triposr':
       return {
-        title: 'Fast Photo-to-3D',
+        title: 'TripoSR Neural 3D',
         description:
-          'Generates a custom 3D model directly from your photo in seconds. Requires a graphics-accelerated server.',
+          'Primary fast neural image-to-3D reconstruction. Requires CUDA GPU + TripoSR weights.',
+      }
+    case 'hybrid':
+      return {
+        title: 'Hybrid Dual-Branch (Recommended)',
+        description:
+          'TripoSR GPU geometry fused with high-resolution CPU visibility-aware UV texture baking.',
       }
     case 'hunyuan3d_v21':
       return {
-        title: 'High-Detail Photo-to-3D',
+        title: 'Hunyuan3D-2.1 Neural 3D',
         description:
-          'Creates rich, high-resolution 3D models from your photo. Requires a graphics-accelerated server.',
+          'Primary high-detail neural image-to-3D reconstruction. Requires CUDA GPU + Hunyuan3D-2.1 weights.',
       }
   }
 }
 
 export function getFriendlyErrorMessage(rawMessage: unknown): string {
   if (typeof rawMessage !== 'string' || !rawMessage.trim()) {
-    return 'Something went wrong. Please try again.'
+    return 'Request failed with an empty error response from the backend.'
   }
 
-  const lower = rawMessage.toLowerCase()
-  if (
-    lower.includes('not installed') ||
-    lower.includes('checkpoint') ||
-    lower.includes('gpu') ||
-    lower.includes('dependency') ||
-    lower.includes('503')
-  ) {
-    return 'This computer does not have the 3D graphics engine enabled for photo-to-3D AI yet. Please choose Quick Preview Mode or connect a graphics-enabled server.'
-  }
+  const trimmed = rawMessage.trim()
+  const lower = trimmed.toLowerCase()
   if (lower.includes('rejected') || lower.includes('cannot be promoted')) {
-    return 'This model version did not pass our quality standards, so it cannot be chosen as your final model.'
-  }
-  if (lower.includes('validation report')) {
-    return 'Please wait for the model quality check to finish before choosing this version.'
-  }
-  if (lower.includes('not found')) {
-    return 'We could not find that item. It may have been removed or is not available on this server.'
+    return `Model quality policy: ${trimmed}`
   }
   if (lower.includes('network') || lower.includes('failed to fetch') || lower.includes('load failed')) {
-    return 'We could not reach the Ditto3D server right now. Please make sure the server is running and try again.'
+    return 'Could not reach the Ditto3D backend server. Make sure the server is running and try again.'
   }
-  if (lower.includes('separation')) {
-    return 'Some models in your combined scene are placed very close together.'
-  }
-  return 'Something went wrong while processing your request. Please try again.'
+  // Surface the actual backend error message (VRAM, checkpoint, dependency, model conflict, OOM, etc.)
+  return trimmed
 }
 
 export function formatFileSize(bytes: number): string {

@@ -122,6 +122,7 @@ class MeshValidationReport(BaseModel):
     shape_fidelity: ShapeFidelityReport
     texture: TextureReport
     export_validation: ExportValidationReport
+    quality_dimensions: Dict[str, Any] = Field(default_factory=dict)
     overall_status: OverallValidationStatus
     limitations: List[str] = Field(default_factory=list)
 
@@ -168,7 +169,8 @@ class PipelineStageRecord(BaseModel):
 class ReconstructionRequest(BaseModel):
     project_id: str
     image_artifact_id: Optional[str] = None
-    backend: str = Field(default="geometry_repair_only")
+    backend: str = Field(default="triposr")
+    backends: Optional[List[str]] = None
     segmentation_method: str = Field(default="grabcut_v13")
     enable_experimental_repair: bool = False
     reference_mesh_id: Optional[str] = None
@@ -177,6 +179,7 @@ class ReconstructionRequest(BaseModel):
 class ReconstructionJob(BaseModel):
     job_id: str
     project_id: str
+    selected_backend: str = "triposr"
     status: JobStatus = JobStatus.QUEUED
     created_at: str = Field(default_factory=utc_now_iso)
     updated_at: str = Field(default_factory=utc_now_iso)
@@ -185,6 +188,31 @@ class ReconstructionJob(BaseModel):
     stages: List[PipelineStageRecord] = Field(default_factory=list)
     result_candidate_id: Optional[str] = None
     error: Optional[str] = None
+
+
+class ModelRegistryEntry(BaseModel):
+    model_id: str
+    display_name: str
+    supported_inference_modes: List[str] = Field(default_factory=list)
+    required_vram_gb: float = 0.0
+    requires_cuda: bool = False
+    checkpoint_available: bool = False
+    checkpoint_status: str = "unknown"
+    checkpoint_detail: str = ""
+    packages_available: bool = False
+    missing_dependencies: List[str] = Field(default_factory=list)
+    device_compatible: bool = False
+    supported_input_formats: List[str] = Field(default_factory=list)
+    initialization_status: str = "uninitialized"
+    compatible: bool = False
+    warnings: List[str] = Field(default_factory=list)
+
+
+class ModelRegistryResponse(BaseModel):
+    active_model_id: Optional[str] = None
+    exclusive_mode: bool = True
+    hardware: Dict[str, Any] = Field(default_factory=dict)
+    models: List[ModelRegistryEntry] = Field(default_factory=list)
 
 
 class ArtifactRecord(BaseModel):

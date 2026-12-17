@@ -55,6 +55,7 @@ def preview_mesh_glb(
         path=glb_path_str,
         media_type="model/gltf-binary",
         filename=f"{mesh_id}.glb",
+        headers={"Cache-Control": "no-store, max-age=0"},
     )
 
 

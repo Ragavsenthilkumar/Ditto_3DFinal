@@ -24,8 +24,9 @@ class AppContainer:
         self.settings = settings
         self.projects = ProjectManager(settings.storage_root)
         self.artifacts = ArtifactManager(settings.storage_root)
-        self.segmentation = SegmentationService()
+        self.segmentation = SegmentationService(rembg_home=settings.checkpoint_dir / "rembg")
         self.reconstruction = ReconstructionService(settings)
+        self.model_manager = self.reconstruction.model_manager
         self.cleaning = MeshCleaningService()
         self.repair = MeshRepairService()
         self.validation = GeometryValidationService()

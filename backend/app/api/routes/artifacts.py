@@ -40,4 +40,8 @@ def download_artifact(
     p = Path(art.path)
     if not p.exists():
         raise ResourceNotFoundError(f"Artifact file missing on disk: {p}")
-    return FileResponse(path=str(p), filename=p.name)
+    return FileResponse(
+        path=str(p),
+        filename=p.name,
+        headers={"Cache-Control": "no-store, max-age=0"},
+    )
