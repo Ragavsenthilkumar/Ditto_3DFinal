@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isaii-backend"
+version = "0.1.0"
+description = "ISAII 3D Reconstruction, Geometry Processing, and Validation Backend"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "python-multipart>=0.0.9",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "trimesh>=4.4.0",
+    "Pillow>=10.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+ml = [
+    "transformers==4.46.0",
+    "tokenizers==0.20.3",
+    "huggingface-hub==0.36.0",
+    "diffusers==0.30.0",
+    "accelerate>=0.30.0",
+    "opencv-python>=4.9.0",
+    "rembg>=2.0.50",
+    "onnxruntime>=1.18.0",
+    "xatlas>=0.0.9",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["backend/tests"]
