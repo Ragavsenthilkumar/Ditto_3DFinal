@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & Secrets
+.env
+backend/.env
+admin-dashboard/backend/.env
+*.local
+*.db
+*.sqlite
+*.sqlite3
+
+# Admin Dashboard Node
+admin-dashboard/frontend/node_modules/
+admin-dashboard/frontend/dist/
+
+# Storage, Uploads, Generated Models & Weights
+storage/uploads/*
+storage/generated/*
+storage/archives/*
+storage/reports/*
+!storage/.gitkeep
+!storage/**/.gitkeep
+backend/uploads/*
+backend/generated/*
+backend/weights/*.ckpt
+backend/weights/**/*.ckpt
+backend/weights/TripoSR/
+backend/weights/*.safetensors
+backend/weights/*.bin
+backend/weights/*.pt
+backend/weights/*.pth
+!backend/weights/README.md
+
+# Third-party cloned repos / build artifacts
+backend/third_party/torchmcubes_source/
+*.glb
+*.obj
+*.zip
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
