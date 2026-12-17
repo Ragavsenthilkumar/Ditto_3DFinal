@@ -1,0 +1,1932 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ISAII 3D Reconstruction Backend",
+    "description": "Modular 3D reconstruction, geometry validation, and scene composition backend for ISAII.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Check Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "List Projects",
+        "operationId": "list_projects_api_projects_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectRecord"
+                  },
+                  "type": "array",
+                  "title": "Response List Projects Api Projects Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Create Project",
+        "operationId": "create_project_api_projects_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Get Project",
+        "operationId": "get_project_api_projects__project_id__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{project_id}/upload-image": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Upload Project Image",
+        "operationId": "upload_project_image_api_projects__project_id__upload_image_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_project_image_api_projects__project_id__upload_image_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Upload Project Image Api Projects  Project Id  Upload Image Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reconstruction": {
+      "post": {
+        "tags": [
+          "reconstruction"
+        ],
+        "summary": "Start Reconstruction",
+        "operationId": "start_reconstruction_api_reconstruction_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconstructionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconstructionJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reconstruction/{job_id}": {
+      "get": {
+        "tags": [
+          "reconstruction"
+        ],
+        "summary": "Get Reconstruction Job",
+        "operationId": "get_reconstruction_job_api_reconstruction__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconstructionJob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reconstruction/{job_id}/status": {
+      "get": {
+        "tags": [
+          "reconstruction"
+        ],
+        "summary": "Get Reconstruction Status",
+        "operationId": "get_reconstruction_status_api_reconstruction__job_id__status_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Reconstruction Status Api Reconstruction  Job Id  Status Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mesh/candidates": {
+      "get": {
+        "tags": [
+          "mesh"
+        ],
+        "summary": "List Candidates",
+        "operationId": "list_candidates_api_mesh_candidates_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MeshCandidate"
+                  },
+                  "title": "Response List Candidates Api Mesh Candidates Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mesh/{mesh_id}/metadata": {
+      "get": {
+        "tags": [
+          "mesh"
+        ],
+        "summary": "Get Mesh Metadata",
+        "operationId": "get_mesh_metadata_api_mesh__mesh_id__metadata_get",
+        "parameters": [
+          {
+            "name": "mesh_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mesh Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeshCandidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mesh/{mesh_id}/validation": {
+      "get": {
+        "tags": [
+          "mesh"
+        ],
+        "summary": "Get Mesh Validation",
+        "operationId": "get_mesh_validation_api_mesh__mesh_id__validation_get",
+        "parameters": [
+          {
+            "name": "mesh_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mesh Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeshValidationReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mesh/{mesh_id}/preview": {
+      "get": {
+        "tags": [
+          "mesh"
+        ],
+        "summary": "Preview Mesh Glb",
+        "operationId": "preview_mesh_glb_api_mesh__mesh_id__preview_get",
+        "parameters": [
+          {
+            "name": "mesh_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mesh Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mesh/{mesh_id}/promote": {
+      "post": {
+        "tags": [
+          "mesh"
+        ],
+        "summary": "Promote Mesh Candidate",
+        "operationId": "promote_mesh_candidate_api_mesh__mesh_id__promote_post",
+        "parameters": [
+          {
+            "name": "mesh_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mesh Id"
+            }
+          },
+          {
+            "name": "target_status",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/CandidateStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeshCandidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/validation/inspect": {
+      "post": {
+        "tags": [
+          "validation"
+        ],
+        "summary": "Inspect Uploaded Mesh",
+        "operationId": "inspect_uploaded_mesh_api_validation_inspect_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_inspect_uploaded_mesh_api_validation_inspect_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeshValidationReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts": {
+      "get": {
+        "tags": [
+          "artifacts"
+        ],
+        "summary": "List Artifacts",
+        "operationId": "list_artifacts_api_artifacts_get",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArtifactRecord"
+                  },
+                  "title": "Response List Artifacts Api Artifacts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts/{artifact_id}": {
+      "get": {
+        "tags": [
+          "artifacts"
+        ],
+        "summary": "Get Artifact",
+        "operationId": "get_artifact_api_artifacts__artifact_id__get",
+        "parameters": [
+          {
+            "name": "artifact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Artifact Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts/{artifact_id}/download": {
+      "get": {
+        "tags": [
+          "artifacts"
+        ],
+        "summary": "Download Artifact",
+        "operationId": "download_artifact_api_artifacts__artifact_id__download_get",
+        "parameters": [
+          {
+            "name": "artifact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Artifact Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenes/compose": {
+      "post": {
+        "tags": [
+          "scenes"
+        ],
+        "summary": "Compose Scene",
+        "operationId": "compose_scene_api_scenes_compose_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SceneComposeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SceneComposeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArtifactRecord": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "immutable": {
+            "type": "boolean",
+            "title": "Immutable",
+            "default": true
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "name",
+          "kind",
+          "path",
+          "size_bytes"
+        ],
+        "title": "ArtifactRecord"
+      },
+      "Body_inspect_uploaded_mesh_api_validation_inspect_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_inspect_uploaded_mesh_api_validation_inspect_post"
+      },
+      "Body_upload_project_image_api_projects__project_id__upload_image_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_project_image_api_projects__project_id__upload_image_post"
+      },
+      "CandidateStatus": {
+        "type": "string",
+        "enum": [
+          "original_source",
+          "experimental_candidate",
+          "validated_candidate",
+          "rejected_candidate",
+          "approved_fallback",
+          "production_candidate"
+        ],
+        "title": "CandidateStatus"
+      },
+      "ExportValidationReport": {
+        "properties": {
+          "glb_exported": {
+            "type": "boolean",
+            "title": "Glb Exported",
+            "default": false
+          },
+          "ply_exported": {
+            "type": "boolean",
+            "title": "Ply Exported",
+            "default": false
+          },
+          "glb_reload_valid": {
+            "type": "boolean",
+            "title": "Glb Reload Valid",
+            "default": false
+          },
+          "reloaded_vertex_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reloaded Vertex Count"
+          },
+          "reloaded_face_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reloaded Face Count"
+          },
+          "reloaded_watertight": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reloaded Watertight"
+          },
+          "reloaded_winding_consistent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reloaded Winding Consistent"
+          }
+        },
+        "type": "object",
+        "title": "ExportValidationReport"
+      },
+      "GeometryReport": {
+        "properties": {
+          "triangle_quality_min": {
+            "type": "number",
+            "title": "Triangle Quality Min"
+          },
+          "triangle_quality_p05": {
+            "type": "number",
+            "title": "Triangle Quality P05"
+          },
+          "triangle_quality_median": {
+            "type": "number",
+            "title": "Triangle Quality Median"
+          },
+          "triangle_quality_mean": {
+            "type": "number",
+            "title": "Triangle Quality Mean"
+          },
+          "faces_below_005": {
+            "type": "integer",
+            "title": "Faces Below 005"
+          },
+          "faces_below_010": {
+            "type": "integer",
+            "title": "Faces Below 010"
+          },
+          "dihedral_p50_deg": {
+            "type": "number",
+            "title": "Dihedral P50 Deg"
+          },
+          "dihedral_p95_deg": {
+            "type": "number",
+            "title": "Dihedral P95 Deg"
+          },
+          "dihedral_max_deg": {
+            "type": "number",
+            "title": "Dihedral Max Deg"
+          },
+          "edges_above_30_deg": {
+            "type": "integer",
+            "title": "Edges Above 30 Deg"
+          },
+          "edges_above_90_deg": {
+            "type": "integer",
+            "title": "Edges Above 90 Deg"
+          },
+          "edges_above_150_deg": {
+            "type": "integer",
+            "title": "Edges Above 150 Deg"
+          },
+          "normal_deviation_mean_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Deviation Mean Deg"
+          },
+          "normal_deviation_median_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Deviation Median Deg"
+          },
+          "normal_deviation_p95_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Deviation P95 Deg"
+          },
+          "normal_deviation_max_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Deviation Max Deg"
+          },
+          "faces_inverted_above_90_deg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faces Inverted Above 90 Deg"
+          },
+          "faces_near_reversal_above_150_deg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faces Near Reversal Above 150 Deg"
+          },
+          "symmetric_chamfer_distance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symmetric Chamfer Distance"
+          },
+          "hausdorff_distance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hausdorff Distance"
+          },
+          "point_to_surface_mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point To Surface Mean"
+          },
+          "point_to_surface_p95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point To Surface P95"
+          }
+        },
+        "type": "object",
+        "required": [
+          "triangle_quality_min",
+          "triangle_quality_p05",
+          "triangle_quality_median",
+          "triangle_quality_mean",
+          "faces_below_005",
+          "faces_below_010",
+          "dihedral_p50_deg",
+          "dihedral_p95_deg",
+          "dihedral_max_deg",
+          "edges_above_30_deg",
+          "edges_above_90_deg",
+          "edges_above_150_deg"
+        ],
+        "title": "GeometryReport"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed"
+        ],
+        "title": "JobStatus"
+      },
+      "MeshCandidate": {
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "title": "Candidate Id"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "algorithm_version": {
+            "type": "string",
+            "title": "Algorithm Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CandidateStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "processing_config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Processing Config"
+          },
+          "artifact_paths": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Artifact Paths"
+          },
+          "validation_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeshValidationReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "algorithm_version",
+          "status"
+        ],
+        "title": "MeshCandidate"
+      },
+      "MeshValidationReport": {
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "title": "Candidate Id"
+          },
+          "source_version": {
+            "type": "string",
+            "title": "Source Version"
+          },
+          "topology": {
+            "$ref": "#/components/schemas/TopologyReport"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/GeometryReport"
+          },
+          "shape_fidelity": {
+            "$ref": "#/components/schemas/ShapeFidelityReport"
+          },
+          "texture": {
+            "$ref": "#/components/schemas/TextureReport"
+          },
+          "export_validation": {
+            "$ref": "#/components/schemas/ExportValidationReport"
+          },
+          "overall_status": {
+            "$ref": "#/components/schemas/OverallValidationStatus"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "source_version",
+          "topology",
+          "geometry",
+          "shape_fidelity",
+          "texture",
+          "export_validation",
+          "overall_status"
+        ],
+        "title": "MeshValidationReport"
+      },
+      "OverallValidationStatus": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "FAIL",
+          "NEEDS_REVIEW"
+        ],
+        "title": "OverallValidationStatus"
+      },
+      "PipelineStageRecord": {
+        "properties": {
+          "stage_number": {
+            "type": "integer",
+            "title": "Stage Number"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StageStatus",
+            "default": "pending"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "outputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Outputs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage_number",
+          "name"
+        ],
+        "title": "PipelineStageRecord"
+      },
+      "ProjectCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "object_category": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Object Category",
+            "default": "apple"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ProjectCreateRequest"
+      },
+      "ProjectRecord": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "object_category": {
+            "type": "string",
+            "title": "Object Category"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "input_image_artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Image Artifact Id"
+          },
+          "candidate_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Candidate Ids"
+          },
+          "active_candidate_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Candidate Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "name",
+          "object_category"
+        ],
+        "title": "ProjectRecord"
+      },
+      "ReconstructionJob": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus",
+            "default": "queued"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "current_stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Stage"
+          },
+          "progress_percent": {
+            "type": "number",
+            "title": "Progress Percent",
+            "default": 0.0
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/PipelineStageRecord"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "result_candidate_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Candidate Id"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "project_id"
+        ],
+        "title": "ReconstructionJob"
+      },
+      "ReconstructionRequest": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "image_artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Artifact Id"
+          },
+          "backend": {
+            "type": "string",
+            "title": "Backend",
+            "default": "geometry_repair_only"
+          },
+          "segmentation_method": {
+            "type": "string",
+            "title": "Segmentation Method",
+            "default": "grabcut_v13"
+          },
+          "enable_experimental_repair": {
+            "type": "boolean",
+            "title": "Enable Experimental Repair",
+            "default": false
+          },
+          "reference_mesh_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Mesh Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id"
+        ],
+        "title": "ReconstructionRequest"
+      },
+      "SceneComposeRequest": {
+        "properties": {
+          "scene_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Scene Name",
+            "default": "isaii_scene"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/SceneObjectPlacement"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Objects"
+          },
+          "min_separation": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Min Separation",
+            "default": 0.1
+          },
+          "destructive_merge": {
+            "type": "boolean",
+            "title": "Destructive Merge",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "objects"
+        ],
+        "title": "SceneComposeRequest"
+      },
+      "SceneComposeResponse": {
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "title": "Scene Id"
+          },
+          "scene_name": {
+            "type": "string",
+            "title": "Scene Name"
+          },
+          "object_count": {
+            "type": "integer",
+            "title": "Object Count"
+          },
+          "object_identities": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Object Identities"
+          },
+          "bounds_min": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bounds Min"
+          },
+          "bounds_max": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bounds Max"
+          },
+          "scene_dimensions": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Scene Dimensions"
+          },
+          "glb_artifact_id": {
+            "type": "string",
+            "title": "Glb Artifact Id"
+          },
+          "reload_valid": {
+            "type": "boolean",
+            "title": "Reload Valid"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scene_id",
+          "scene_name",
+          "object_count",
+          "object_identities",
+          "bounds_min",
+          "bounds_max",
+          "scene_dimensions",
+          "glb_artifact_id",
+          "reload_valid"
+        ],
+        "title": "SceneComposeResponse"
+      },
+      "SceneObjectPlacement": {
+        "properties": {
+          "mesh_id": {
+            "type": "string",
+            "title": "Mesh Id"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "position": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Position"
+          },
+          "rotation_deg": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Rotation Deg"
+          },
+          "normalize_scale": {
+            "type": "boolean",
+            "title": "Normalize Scale",
+            "default": true
+          },
+          "target_extent": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Target Extent",
+            "default": 1.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "mesh_id"
+        ],
+        "title": "SceneObjectPlacement"
+      },
+      "ShapeFidelityReport": {
+        "properties": {
+          "bounds_min": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bounds Min"
+          },
+          "bounds_max": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Bounds Max"
+          },
+          "dimensions": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          },
+          "bounding_box_deviation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bounding Box Deviation"
+          },
+          "dimensional_deviation": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimensional Deviation"
+          },
+          "has_ground_truth_reference": {
+            "type": "boolean",
+            "title": "Has Ground Truth Reference",
+            "default": false
+          },
+          "accuracy_verified": {
+            "type": "boolean",
+            "title": "Accuracy Verified",
+            "default": false
+          },
+          "accuracy_note": {
+            "type": "string",
+            "title": "Accuracy Note",
+            "default": "No ground-truth reference scan supplied; true geometric accuracy cannot be verified."
+          }
+        },
+        "type": "object",
+        "required": [
+          "bounds_min",
+          "bounds_max",
+          "dimensions"
+        ],
+        "title": "ShapeFidelityReport"
+      },
+      "StageStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "running",
+          "completed",
+          "skipped",
+          "failed"
+        ],
+        "title": "StageStatus"
+      },
+      "TextureReport": {
+        "properties": {
+          "has_uv": {
+            "type": "boolean",
+            "title": "Has Uv",
+            "default": false
+          },
+          "has_material": {
+            "type": "boolean",
+            "title": "Has Material",
+            "default": false
+          },
+          "texture_count": {
+            "type": "integer",
+            "title": "Texture Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "TextureReport"
+      },
+      "TopologyReport": {
+        "properties": {
+          "vertex_count": {
+            "type": "integer",
+            "title": "Vertex Count"
+          },
+          "face_count": {
+            "type": "integer",
+            "title": "Face Count"
+          },
+          "connected_components": {
+            "type": "integer",
+            "title": "Connected Components"
+          },
+          "is_watertight": {
+            "type": "boolean",
+            "title": "Is Watertight"
+          },
+          "is_winding_consistent": {
+            "type": "boolean",
+            "title": "Is Winding Consistent"
+          },
+          "boundary_edges": {
+            "type": "integer",
+            "title": "Boundary Edges"
+          },
+          "nonmanifold_edges": {
+            "type": "integer",
+            "title": "Nonmanifold Edges"
+          },
+          "directed_winding_conflicts": {
+            "type": "integer",
+            "title": "Directed Winding Conflicts",
+            "default": 0
+          },
+          "euler_number": {
+            "type": "integer",
+            "title": "Euler Number"
+          },
+          "degenerate_faces": {
+            "type": "integer",
+            "title": "Degenerate Faces"
+          },
+          "duplicate_faces": {
+            "type": "integer",
+            "title": "Duplicate Faces"
+          },
+          "unreferenced_vertices": {
+            "type": "integer",
+            "title": "Unreferenced Vertices"
+          },
+          "signed_volume": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Volume"
+          },
+          "surface_area": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surface Area"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vertex_count",
+          "face_count",
+          "connected_components",
+          "is_watertight",
+          "is_winding_consistent",
+          "boundary_edges",
+          "nonmanifold_edges",
+          "euler_number",
+          "degenerate_faces",
+          "duplicate_faces",
+          "unreferenced_vertices"
+        ],
+        "title": "TopologyReport"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

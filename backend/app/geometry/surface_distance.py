@@ -42,7 +42,10 @@ def compute_surface_distance_metrics(
 
     # True point-to-surface distance on a deterministic subset
     subset = pts_cand[: min(1000, len(pts_cand))]
-    _, p2s_dist, _ = trimesh.proximity.closest_point(reference, subset)
+    try:
+        _, p2s_dist, _ = trimesh.proximity.closest_point(reference, subset)
+    except ModuleNotFoundError:
+        _, p2s_dist, _ = trimesh.proximity.closest_point_naive(reference, subset)
 
     return {
         "symmetric_chamfer_distance": chamfer,

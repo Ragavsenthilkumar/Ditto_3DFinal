@@ -40,7 +40,7 @@ class SegmentationService:
     ) -> dict:
         """V14 normalization (Cell 515): crop foreground, center on square canvas, white-bg export."""
         img = Image.open(image_path).convert("RGBA")
-        arr = np.asarray(img, dtype=np.uint8)
+        arr = np.array(img, dtype=np.uint8, copy=True)
         alpha = arr[:, :, 3]
 
         # If input is opaque RGB/RGBA without alpha cutout, estimate background from border
